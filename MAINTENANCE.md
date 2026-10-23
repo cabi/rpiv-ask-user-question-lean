@@ -5,11 +5,11 @@ release is listed here, with the checks that catch it.
 
 ## Matching upstream version
 
-- `@juicesharp/rpiv-ask-user-question`: **2.13.9** (pinned, exact)
-- `@juicesharp/rpiv-config`: **2.13.9** (pinned, exact; used only to re-read
+- `@juicesharp/rpiv-ask-user-question`: **2.13.10** (pinned, exact)
+- `@juicesharp/rpiv-config`: **2.13.10** (pinned, exact; used only to re-read
   the user's `guidance` overrides the same way upstream does)
 - Re-measure and re-review after any upstream bump; the trim tables below
-  describe 2.13.9 texts.
+  describe 2.13.10 texts.
 
 ## What was trimmed, per tool
 
