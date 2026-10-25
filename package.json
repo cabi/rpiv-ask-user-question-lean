@@ -21,14 +21,14 @@
 		"measure": "tsx scripts/measure.ts"
 	},
 	"dependencies": {
-		"@juicesharp/rpiv-ask-user-question": "2.13.10",
-		"@juicesharp/rpiv-config": "2.13.10"
+		"@juicesharp/rpiv-ask-user-question": "2.15.0",
+		"@juicesharp/rpiv-config": "2.15.0"
 	},
 	"peerDependencies": {
 		"@earendil-works/pi-coding-agent": "*",
-		"typebox": "*",
 		"@earendil-works/pi-tui": "*",
-		"@juicesharp/rpiv-i18n": "*"
+		"@juicesharp/rpiv-i18n": "*",
+		"typebox": "*"
 	},
 	"engines": {
 		"node": ">=22.19.0"

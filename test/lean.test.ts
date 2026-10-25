@@ -80,6 +80,15 @@ describe("lean definition", () => {
 		expect(lean.promptSnippet).toBe(LEAN_SNIPPET);
 		expect(lean.promptGuidelines).toBe(LEAN_GUIDELINES);
 		expect(lean.parameters).not.toEqual(upstream.parameters);
+
+		// Every other upstream registration field passes through untouched —
+		// e.g. 2.14+ `exposure: "model-only"` and `renderCall`/`renderResult`.
+		const replaced = new Set(["description", "promptSnippet", "promptGuidelines", "parameters", "prepareArguments"]);
+		for (const key of Reflect.ownKeys(upstream)) {
+			if (typeof key === "string" && !replaced.has(key)) {
+				expect(lean[key]).toBe(upstream[key]);
+			}
+		}
 	});
 
 	it("lean schema keeps every constraint but drops descriptions", async () => {

@@ -5,11 +5,11 @@ release is listed here, with the checks that catch it.
 
 ## Matching upstream version
 
-- `@juicesharp/rpiv-ask-user-question`: **2.13.10** (pinned, exact)
-- `@juicesharp/rpiv-config`: **2.13.10** (pinned, exact; used only to re-read
+- `@juicesharp/rpiv-ask-user-question`: **2.15.0** (pinned, exact)
+- `@juicesharp/rpiv-config`: **2.15.0** (pinned, exact; used only to re-read
   the user's `guidance` overrides the same way upstream does)
 - Re-measure and re-review after any upstream bump; the trim tables below
-  describe 2.13.10 texts.
+  describe 2.15.0 texts.
 
 ## What was trimmed, per tool
 
@@ -41,7 +41,12 @@ constants are ours).
    subscribes `pi.events.on("rpiv:ask-user:answer", ...)` (inbound external
    answers, first answer wins). The wrapper only assumes registerTool; `on`
    and `events` pass through untouched, so external answers reach the lean
-   tool through upstream's own execute.
+   tool through upstream's own execute. Since 2.14 the registered tool
+   definition also carries `exposure: "model-only"` (keeps the tool declared
+   to the model under codemode `"only"`) and `renderCall`/`renderResult`
+   (compact transcript receipt; display-only). The lean rebuild spreads the
+   captured definition, so these and any future non-text registration
+   fields pass through untouched; a test asserts it by reference.
 3. **Exports map** — the package exports only `.` and `./events`. The
    runtime wrapper must go through the public entry (Proxy capture), never a
    deep import; tests load upstream the same way. A dist/ build with the
@@ -105,7 +110,9 @@ constants are ours).
 `test/lean.test.ts` (24 tests, all against the real upstream package):
 
 - capture goes through the proxy, never the real pi
-- lean definition reuses upstream execute; texts and schema replaced
+- lean definition reuses upstream execute; texts and schema replaced; every
+  other registration field (e.g. `exposure`, `renderCall`, `renderResult`)
+  passes through by reference
 - every constraint survives the schema transform; no descriptions except the
   two re-injected ones
 - lean texts avoid MUST/NEVER/all-caps phrasing
