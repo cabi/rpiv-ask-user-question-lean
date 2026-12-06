@@ -202,6 +202,35 @@ describe("calls reach upstream", () => {
 		const result = outcome.result as { content: { text: string }[]; details: { error?: string } };
 		expect(result.details.error).toBe("reserved_label");
 	});
+
+	it("upstream's outbound bus events reach the host through the proxy", async () => {
+		// 2.16.0 emits `herdr:blocked` beside every `rpiv:ask-user:blocked` from
+		// inside execute; the proxy must let both through to the real bus.
+		const h = new Harness();
+		const { proxiedPi, capturedTools } = wrapUpstream(h);
+		const upstreamPkg = (await import("@juicesharp/rpiv-ask-user-question")).default as unknown as (pi: unknown) => Promise<unknown>;
+		await upstreamPkg(proxiedPi);
+		const lean = leanToolDefinitionWithOverrides(capturedTools[0], {});
+
+		const outcome = await callTool(lean, sampleArgs(), makeRpcCtx());
+		expect(outcome.ok).toBe(true);
+
+		expect(h.busEmits.map((e) => e.event)).toEqual([
+			"rpiv:ask-user:prompt",
+			"rpiv:ask-user:blocked",
+			"herdr:blocked",
+			"rpiv:ask-user:blocked",
+			"herdr:blocked",
+		]);
+		const [prompt, blockedOn, herdrOn, blockedOff, herdrOff] = h.busEmits.map((e) => e.payload) as Record<string, unknown>[];
+		expect(prompt.toolCallId).toBe("test-call");
+		expect(blockedOn).toMatchObject({ active: true, toolCallId: "test-call" });
+		expect(blockedOff).toMatchObject({ active: false, toolCallId: "test-call" });
+		// The Herdr pair brackets the same wait; its label is the status line only.
+		expect(herdrOn.active).toBe(true);
+		expect(typeof herdrOn.label).toBe("string");
+		expect(herdrOff).toEqual({ active: false });
+	});
 });
 
 describe("fill-in logic", () => {

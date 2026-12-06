@@ -5,11 +5,11 @@ release is listed here, with the checks that catch it.
 
 ## Matching upstream version
 
-- `@juicesharp/rpiv-ask-user-question`: **2.15.0** (pinned, exact)
-- `@juicesharp/rpiv-config`: **2.15.0** (pinned, exact; used only to re-read
+- `@juicesharp/rpiv-ask-user-question`: **2.16.0** (pinned, exact)
+- `@juicesharp/rpiv-config`: **2.16.0** (pinned, exact; used only to re-read
   the user's `guidance` overrides the same way upstream does)
 - Re-measure and re-review after any upstream bump; the trim tables below
-  describe 2.15.0 texts.
+  describe 2.16.0 texts.
 
 ## What was trimmed, per tool
 
@@ -41,7 +41,14 @@ constants are ours).
    subscribes `pi.events.on("rpiv:ask-user:answer", ...)` (inbound external
    answers, first answer wins). The wrapper only assumes registerTool; `on`
    and `events` pass through untouched, so external answers reach the lean
-   tool through upstream's own execute. Since 2.14 the registered tool
+   tool through upstream's own execute. The same bus carries upstream's
+   outbound emits from inside execute — `rpiv:ask-user:prompt`,
+   `rpiv:ask-user:blocked` (`{ active, toolCallId }`), and since 2.16.0 a
+   `herdr:blocked` pair (`{ active, label }`, tells a Herdr host the pane
+   is waiting on the user) — straight to the host; a test asserts the
+   sequence. 2.16.0 also passes a `blocked` option (OSC 7501 program
+   status) to `ctx.ui.custom()` inside execute. Both are pass-through.
+   Since 2.14 the registered tool
    definition also carries `exposure: "model-only"` (keeps the tool declared
    to the model under codemode `"only"`) and `renderCall`/`renderResult`
    (compact transcript receipt; display-only). The lean rebuild spreads the
@@ -103,11 +110,13 @@ constants are ours).
    registration-time behavior (loaders, more `pi.on` subscriptions, active
    tool mutation). The proxy passes everything except `registerTool`,
    `setActiveTools`, and (post-shadow) `getActiveTools` through unchanged —
-   new mutation channels need new shadow rules.
+   new mutation channels need new shadow rules. New `pi.events.emit`
+   payloads are outbound only and need nothing (2.16.0 added `herdr:blocked`
+   that way).
 
 ## Test map
 
-`test/lean.test.ts` (24 tests, all against the real upstream package):
+`test/lean.test.ts` (25 tests, all against the real upstream package):
 
 - capture goes through the proxy, never the real pi
 - lean definition reuses upstream execute; texts and schema replaced; every
@@ -117,7 +126,9 @@ constants are ours).
   two re-injected ones
 - lean texts avoid MUST/NEVER/all-caps phrasing
 - calls reach upstream (RPC dialog path, double-encoded args + fill-ins,
-  no-UI backstop, reserved-label validation)
+  no-UI backstop, reserved-label validation), and upstream's outbound bus
+  events (`rpiv:ask-user:prompt`/`blocked`, `herdr:blocked`) reach the host
+  through the proxy
 - fill-ins: each repair fires on its exact mistaken shape, never on
   well-formed args (same reference), never invents a missing header
 - frozen tool list: proxied setActiveTools recorded but not applied;

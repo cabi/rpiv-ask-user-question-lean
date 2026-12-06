@@ -49,8 +49,17 @@ export class Harness {
 	handlers = new Map<string, ((...args: unknown[]) => unknown)[]>();
 	handlerCalls: HandlerCall[] = [];
 	setActiveCalls: unknown[][] = [];
-	/** Minimal events bus: upstream registers an inbound-answer listener on it. */
-	events = { on: () => undefined, emit: () => undefined };
+	/**
+	 * Minimal events bus: upstream registers its inbound-answer listener on it
+	 * and emits the prompt/blocked events to it during execute (recorded here).
+	 */
+	busEmits: { event: string; payload: unknown }[] = [];
+	events = {
+		on: () => undefined,
+		emit: (event: string, payload?: unknown) => {
+			this.busEmits.push({ event, payload });
+		},
+	};
 	uiCustomCalls: {
 		kind: string;
 		props: Record<string, unknown>;

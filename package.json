@@ -21,8 +21,8 @@
 		"measure": "tsx scripts/measure.ts"
 	},
 	"dependencies": {
-		"@juicesharp/rpiv-ask-user-question": "2.15.0",
-		"@juicesharp/rpiv-config": "2.15.0"
+		"@juicesharp/rpiv-ask-user-question": "2.16.0",
+		"@juicesharp/rpiv-config": "2.16.0"
 	},
 	"peerDependencies": {
 		"@earendil-works/pi-coding-agent": "*",
