@@ -8,6 +8,13 @@ release is listed here, with the checks that catch it.
 - `@juicesharp/rpiv-ask-user-question`: **2.16.0** (pinned, exact)
 - `@juicesharp/rpiv-config`: **2.16.0** (pinned, exact; used only to re-read
   the user's `guidance` overrides the same way upstream does)
+- `@juicesharp/rpiv-i18n`: **2.16.0** in the lock (no version in package.json).
+  It is upstream's optional peer, mirrored here as a `*` peer, so npm
+  installs it and the lock pins it. Upstream uses it at runtime to localize
+  its UI; when it is missing, the UI silently stays English. It is published
+  in lockstep with the two packages above, but the install command below
+  does not touch it — until 2026-12-27 the lock still had 2.13.8 from the
+  initial commit.
 - Re-measure and re-review after any upstream bump; the trim tables below
   describe 2.16.0 texts.
 
@@ -86,12 +93,24 @@ constants are ours).
     standard pi ToolDefinition; forwarded untouched.
 11. **Peer deps** — `@earendil-works/pi-coding-agent`, `@earendil-works/pi-tui`,
     `typebox` (required), `@juicesharp/rpiv-i18n` (optional, soft). We mirror
-    them as our own peers.
+    them as our own peers. `@juicesharp/rpiv-i18n` is optional upstream but
+    non-optional here; that is deliberate, because it is what localizes the
+    UI (upstream loads `@juicesharp/rpiv-i18n/loader` and
+    `@juicesharp/rpiv-i18n` at startup). The test suite would not notice it
+    going missing or falling behind: upstream catches a missing or too-old
+    SDK and silently falls back to English. No test covers this, so after a
+    bump run a one-off check — register upstream's `locales/` through the
+    loader's `registerLocalesFromDir` and resolve a key through `scope()`;
+    the result must change under `applyLocale("de")`. Last done 2026-12-27
+    against 2.16.0.
 
 ## How to upgrade
 
 1. `npm install @juicesharp/rpiv-ask-user-question@NEW @juicesharp/rpiv-config@NEW`
-   (keep both at the same version; keep them exact-pinned).
+   (keep both at the same version; keep them exact-pinned). Then
+   `npm update @juicesharp/rpiv-i18n` and confirm the lock lists it at NEW
+   too: it is the auto-installed peer, not a dependency, so the install
+   above leaves it behind.
 2. `npm test` — the suite runs the real upstream package. Failures here name
    exactly which assumption above changed:
    - new/renamed tools → capture test fails; extend the lean texts (merge
